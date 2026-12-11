@@ -1,0 +1,12 @@
+# Visual Studio build output
+.vs/
+[Bb]in/
+[Oo]bj/
+build/
+
+# User-specific Visual Studio files
+*.user
+*.suo
+
+# IDE files
+.vscode/
