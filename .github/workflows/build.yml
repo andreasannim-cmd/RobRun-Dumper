@@ -1,0 +1,33 @@
+
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Compile RobRun Dumper
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build x64 Release
+        shell: cmd
+        run: |
+          msbuild RobRun-Dumper.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: dumper-windows-x64
+          path: build/Release/dumper.exe
+          if-no-files-found: error
