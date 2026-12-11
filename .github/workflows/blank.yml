@@ -17,8 +17,12 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Compile EXE
-        run: msbuild RobRun-Dumper.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+     - name: Set up MSBuild
+  uses: microsoft/setup-msbuild@v2
+
+- name: Compile EXE
+  shell: cmd
+  run: msbuild RobRun-Dumper.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
 
       - name: Upload EXE
         uses: actions/upload-artifact@v4
