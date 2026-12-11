@@ -10,7 +10,6 @@ on:
 
 jobs:
   build:
-    name: Compile RobRun Dumper
     runs-on: windows-latest
 
     steps:
@@ -20,14 +19,29 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Build x64 Release
-        shell: cmd
+      - name: Find and build solution
+        shell: pwsh
         run: |
-          msbuild RobRun-Dumper.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+          $solution = Get-ChildItem -Path . -Filter "RobRun-Dumper.sln" -Recurse |
+            Select-Object -First 1
+
+          if (-not $solution) {
+            Write-Error "RobRun-Dumper.sln was not found in the repository."
+            exit 1
+          }
+
+          Write-Host "Found solution: $($solution.FullName)"
+
+          msbuild $solution.FullName /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
 
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
           name: dumper-windows-x64
-          path: build/Release/dumper.exe
+          path: '**/build/Release/dumper.exe'
           if-no-files-found: error
+
